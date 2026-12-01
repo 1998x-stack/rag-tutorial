@@ -25,11 +25,11 @@ def ingest(docs):
     vectors = embed([c["text"] for c in chunks])  # 第 06 章：查询与文档用同一模型与度量
     vector_index.add(vectors, chunks)    # 第 07 章：向量索引（HNSW / IVF）
     bm25_index.add(chunks)               # 第 08 章：倒排索引，供稀疏检索</code></pre></div><p class="smallprint">上面是概念骨架，变量与函数均为占位符，不能直接运行；它只展示流程与各章职责。真实入库需处理去重、增量更新、失败重试与版本回滞。</p><ul><li><strong>解析不等于抽取文本：</strong>PDF 的文字层不等于阅读顺序，表格需保留行列与单位（第 04 章）。</li><li><strong>分块按文档类型差异化：</strong>技术手册与 FAQ 的合适粒度不同，需分别验证（第 05 章）。</li><li><strong>模型角色要固定：</strong>查询端与文档端的向量必须相容，比较得分需固定模型与索引版本（第 06 章）。</li><li><strong>入库要能重跑：</strong>换模型或改分块后需重建索引，元数据与版本号让这件事可控。</li></ul></section>
-<section id="serve" aria-labelledby="h-serve"><p class="numbered">CAPSTONE / SERVING</p><h2 id="h-serve">查询路径：从提问到带引用</h2><p>在线侧的目标是<strong>在延迟预算内给出可核查的答案</strong>。它把第 10–15 章的环节串成一条链：</p><div class="scroll"><pre><code># 伪代码：查询路径骨架（各步为占位符）
+<section id="serve" aria-labelledby="h-serve"><p class="numbered">CAPSTONE / SERVING</p><h2 id="h-serve">查询路径：从提问到带引用</h2><p>在线侧的目标是<strong>在延迟预算内给出可核查的答案</strong>。它把第 07–14 章的索引、检索与生成环节串成一条链：</p><div class="scroll"><pre><code># 伪代码：查询路径骨架（各步为占位符）
 def answer(query, role):
     if (hit := cache.get(query)):           # 第 27 章：语义缓存，未命中才继续
         return hit
-    q = rewrite(query)                      # 第 09 章：改写为检索友好的形式
+    q = rewrite(query)                      # 第 12 章：改写为检索友好的形式
     dense = vector_index.search(embed(q), k=20)   # 第 07 章
     sparse = bm25_index.search(q, k=20)           # 第 08 章
     cands = rrf_fuse(dense, sparse)         # 第 10 章：融合两路排名
